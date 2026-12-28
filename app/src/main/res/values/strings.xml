@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">Mini Vinyl Swap</string>
+    <string name="app_subtitle">Tap a mini record to check or change its song</string>
+
+    <!-- Home Scan Screen -->
+    <string name="home_scan_title">Hold a record to the back of the phone</string>
+    <string name="home_scan_subtitle">See what song is on it right now</string>
+    <string name="home_illustration_description">Cartoon smartphone with a colorful mini vinyl record held against the back</string>
+    <string name="home_ready_to_scan">Ready to Scan!</string>
+    <string name="action_pick_new_song">Pick a New Song</string>
+    <string name="home_reading_record">Checking your record…</string>
+
+    <!-- Song Picker Screen -->
+    <string name="picker_screen_title">Pick a New Song</string>
+    <string name="sort_by_song">By Song (A–Z)</string>
+    <string name="sort_by_artist">By Artist (A–Z)</string>
+    <string name="rarity_filter_all">All</string>
+    <string name="rarity_common">Common</string>
+    <string name="rarity_uncommon">Uncommon</string>
+    <string name="rarity_rare">Rare</string>
+    <string name="rarity_exclusive">Exclusive</string>
+    <string name="action_back">Back</string>
+    <string name="home_search_placeholder">Search songs or artists…</string>
+    <string name="search_clear_description">Clear search</string>
+    <string name="search_empty_title">No Songs Found</string>
+    <string name="search_empty_detail">Try typing a different song or artist name.</string>
+    <string name="album_art_description">Album cover art for %1$s by %2$s</string>
+    <string name="album_art_placeholder_description">Vinyl record artwork</string>
+
+    <!-- NFC Hardware & Availability -->
+    <string name="nfc_unavailable_compact">No NFC on this phone — browsing songs only</string>
+    <string name="nfc_unavailable_title">Can\'t Scan on This Phone</string>
+    <string name="nfc_unavailable_message">This phone doesn\'t have NFC, so you can browse songs but not scan records.</string>
+    <string name="nfc_disabled_compact">NFC is off — turn it on to scan records</string>
+    <string name="nfc_disabled_title">NFC Is Turned Off</string>
+    <string name="nfc_disabled_message">Turn on NFC to scan or change your mini records.</string>
+    <string name="action_turn_on_nfc">Turn On NFC</string>
+    <string name="action_turn_on_short">Turn On</string>
+
+    <!-- Advanced Mode Banner -->
+    <string name="advanced_mode_banner">Advanced Mode: Blank tag writing is ON</string>
+
+    <!-- Read Record Modal -->
+    <string name="read_modal_title">What\'s on this record?</string>
+    <string name="read_unknown_record">Unknown Mini Brands record</string>
+    <string name="read_unknown_record_with_hex">Unknown Mini Brands record (%1$s)</string>
+    <string name="action_change_this_song">Change This Song</string>
+    <string name="action_scan_another">Scan Another Record</string>
+    <string name="action_done">Done</string>
+
+    <!-- Write Song Modal -->
+    <string name="write_prompt_hold_record">Hold your mini record against the back of the phone</string>
+    <string name="write_prompt_saving">Saving song to your record…</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="write_all_done_title">All Done!</string>
+    <string name="write_all_done_subtitle">This record is now %1$s!</string>
+    <string name="action_pick_another_song">Pick Another Song</string>
+
+    <!-- Parent / Advanced Settings -->
+    <string name="parent_settings_icon_description">Parent and Advanced Settings (press and hold for 3 seconds)</string>
+    <string name="parent_settings_title">Parent / Advanced Settings</string>
+    <string name="parent_settings_subtitle">Keep safe mode on for everyday play so blank or other NFC tags cannot be overwritten.</string>
+    <string name="parent_only_preformatted_label">Only write to preformatted Mini Brands Vinyl records</string>
+    <string name="parent_only_preformatted_hint">Recommended. Checks the Mini Brands header before updating a record.</string>
+    <string name="parent_blank_tag_warning">Blank or non-Mini Brands MIFARE Ultralight tags will be formatted and overwritten (Pages 03–24).</string>
+    <string name="parent_show_tech_details_label">Show hex codes &amp; tag details</string>
+    <string name="parent_show_tech_details_hint">Display song hex codes (01–2D), Page 07 hex, header pages, and technical error info.</string>
+
+    <!-- Technical Details (visible only when enabled in Parent Settings) -->
+    <string name="tech_header_valid">Preformatted Mini Brands Header</string>
+    <string name="tech_header_invalid">Non-Standard Header</string>
+    <string name="tech_page_07_label">Page 07:</string>
+    <string name="tech_code_label">Code:</string>
+    <string name="tech_header_pages_label">Pages 03–06:</string>
+    <string name="tech_tag_uid_label">UID:</string>
+    <string name="tech_verified_page_07">Verified Page 07: %1$s</string>
+    <string name="tech_initialized_pages">Initialized Pages 03–24</string>
+
+    <!-- Kid-Friendly Errors -->
+    <string name="error_kid_tag_lost">Oops, moved too soon! Hold the record still for a second and try again.</string>
+    <string name="error_kid_not_preformatted">That doesn\'t look like a Mini Brands record. Try another one!</string>
+    <string name="error_kid_locked">This record is locked and can\'t be changed.</string>
+    <string name="error_kid_wrong_tag_type">That doesn\'t look like a Mini Brands record. Try another one!</string>
+    <string name="error_kid_verify_failed">That didn\'t quite finish saving. Hold the record still and try again!</string>
+    <string name="error_kid_unexpected">Something went wrong scanning that record. Please try again!</string>
+    <string name="action_dismiss">Dismiss</string>
+
+    <!-- Disclaimer -->
+    <string name="app_disclaimer">This is an independent, unofficial project created for personal use and is not affiliated with, endorsed by, or associated with ZURU or Mini Brands.</string>
+</resources>

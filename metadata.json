@@ -1,0 +1,6 @@
+{
+  "name": "Mini Vinyl Swap",
+  "description": "Read and write MIFARE Ultralight NFC tags for Mini Brands Vinyl records with lazy iTunes album art lookup.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
