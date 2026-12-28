@@ -117,12 +117,8 @@ fun ReadResultModal(
                     Text(
                         text = stringResource(R.string.read_modal_title),
                         style = MaterialTheme.typography.titleMedium,
-                        color = if (isSpecialRarity) {
-                            if (track?.rarity == Rarity.EXCLUSIVE) {
-                                extended.rarityExclusiveBg
-                            } else {
-                                MaterialTheme.colorScheme.primary
-                            }
+                        color = if (isSpecialRarity && track.rarity == Rarity.EXCLUSIVE) {
+                            extended.rarityExclusiveBg
                         } else {
                             MaterialTheme.colorScheme.primary
                         },

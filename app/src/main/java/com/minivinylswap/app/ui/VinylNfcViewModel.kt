@@ -8,6 +8,7 @@ import com.minivinylswap.app.data.AlbumArtRepository
 import com.minivinylswap.app.data.ArtworkSource
 import com.minivinylswap.app.data.Rarity
 import com.minivinylswap.app.data.TrackCatalog
+import com.minivinylswap.app.data.TrackPreferencesRepository
 import com.minivinylswap.app.data.TrackSortOrder
 import com.minivinylswap.app.data.VinylTrack
 import com.minivinylswap.app.nfc.NfcErrorReason
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 enum class NfcAvailability {
@@ -73,21 +75,36 @@ data class VinylUiState(
     val searchQuery: String = "",
     val sortOrder: TrackSortOrder = TrackSortOrder.BY_SONG,
     val rarityFilter: Rarity? = null,
+    val favoritesOnly: Boolean = false,
+    val favoriteHexCodes: Set<String> = emptySet(),
+    val recentTracks: List<VinylTrack> = emptyList(),
     val filteredTracks: List<VinylTrack> = TrackCatalog.sortedBySong,
     val onlyPreformatted: Boolean = true,
     val showTechnicalDetails: Boolean = false,
     val showParentSettings: Boolean = false,
     val activeOverlay: ActiveOverlay = ActiveOverlay.None,
     val homeError: ScanErrorState? = null,
-)
+) {
+    val favoriteTracks: List<VinylTrack>
+        get() = TrackCatalog.sortedBySong.filter {
+            it.hexCode.uppercase(Locale.US) in favoriteHexCodes
+        }
+}
 
 class VinylNfcViewModel(application: Application) : AndroidViewModel(application) {
 
     private val nfcManager = VinylNfcManager()
     private val albumArtRepository = AlbumArtRepository(application)
+    private val trackPreferencesRepository = TrackPreferencesRepository(application)
     private val isProcessingTag = AtomicBoolean(false)
 
-    private val _uiState = MutableStateFlow(VinylUiState())
+    private val _uiState = MutableStateFlow(
+        VinylUiState(
+            favoriteHexCodes = trackPreferencesRepository.loadFavoriteHexCodes(),
+            recentTracks = trackPreferencesRepository.loadRecentHexCodes()
+                .mapNotNull { TrackCatalog.findByHexCode(it) },
+        ),
+    )
     val uiState: StateFlow<VinylUiState> = _uiState.asStateFlow()
 
     val artworkByHex: StateFlow<Map<String, ArtworkSource>> = albumArtRepository.artworkByHex
@@ -123,7 +140,13 @@ class VinylNfcViewModel(application: Application) : AndroidViewModel(application
         _uiState.update { current ->
             current.copy(
                 searchQuery = query,
-                filteredTracks = TrackCatalog.filter(query, current.sortOrder, current.rarityFilter),
+                filteredTracks = TrackCatalog.filter(
+                    query = query,
+                    sortOrder = current.sortOrder,
+                    rarityFilter = current.rarityFilter,
+                    favoritesOnly = current.favoritesOnly,
+                    favoriteHexCodes = current.favoriteHexCodes,
+                ),
             )
         }
     }
@@ -136,9 +159,11 @@ class VinylNfcViewModel(application: Application) : AndroidViewModel(application
                 current.copy(
                     sortOrder = sortOrder,
                     filteredTracks = TrackCatalog.filter(
-                        current.searchQuery,
-                        sortOrder,
-                        current.rarityFilter,
+                        query = current.searchQuery,
+                        sortOrder = sortOrder,
+                        rarityFilter = current.rarityFilter,
+                        favoritesOnly = current.favoritesOnly,
+                        favoriteHexCodes = current.favoriteHexCodes,
                     ),
                 )
             }
@@ -153,12 +178,46 @@ class VinylNfcViewModel(application: Application) : AndroidViewModel(application
                 current.copy(
                     rarityFilter = rarity,
                     filteredTracks = TrackCatalog.filter(
-                        current.searchQuery,
-                        current.sortOrder,
-                        rarity,
+                        query = current.searchQuery,
+                        sortOrder = current.sortOrder,
+                        rarityFilter = rarity,
+                        favoritesOnly = current.favoritesOnly,
+                        favoriteHexCodes = current.favoriteHexCodes,
                     ),
                 )
             }
+        }
+    }
+
+    fun toggleFavoritesOnly() {
+        _uiState.update { current ->
+            val nextFavoritesOnly = !current.favoritesOnly
+            current.copy(
+                favoritesOnly = nextFavoritesOnly,
+                filteredTracks = TrackCatalog.filter(
+                    query = current.searchQuery,
+                    sortOrder = current.sortOrder,
+                    rarityFilter = current.rarityFilter,
+                    favoritesOnly = nextFavoritesOnly,
+                    favoriteHexCodes = current.favoriteHexCodes,
+                ),
+            )
+        }
+    }
+
+    fun toggleFavorite(track: VinylTrack) {
+        val updatedFavorites = trackPreferencesRepository.toggleFavorite(track.hexCode)
+        _uiState.update { current ->
+            current.copy(
+                favoriteHexCodes = updatedFavorites,
+                filteredTracks = TrackCatalog.filter(
+                    query = current.searchQuery,
+                    sortOrder = current.sortOrder,
+                    rarityFilter = current.rarityFilter,
+                    favoritesOnly = current.favoritesOnly,
+                    favoriteHexCodes = updatedFavorites,
+                ),
+            )
         }
     }
 
@@ -257,11 +316,16 @@ class VinylNfcViewModel(application: Application) : AndroidViewModel(application
 
         when (val result = nfcManager.readTag(tag)) {
             is VinylReadResult.Success -> {
-                result.matchedTrack?.let { requestArtwork(it) }
-                _uiState.update {
-                    it.copy(
+                val updatedRecents = result.matchedTrack?.let { matched ->
+                    requestArtwork(matched)
+                    trackPreferencesRepository.recordRecent(matched.hexCode)
+                        .mapNotNull { TrackCatalog.findByHexCode(it) }
+                }
+                _uiState.update { current ->
+                    current.copy(
                         isBusy = false,
                         homeError = null,
+                        recentTracks = updatedRecents ?: current.recentTracks,
                         activeOverlay = ActiveOverlay.ReadResult(result),
                     )
                 }
@@ -298,9 +362,12 @@ class VinylNfcViewModel(application: Application) : AndroidViewModel(application
 
         when (val result = nfcManager.writeTag(tag, track, onlyPreformatted)) {
             is VinylWriteResult.Success -> {
+                val updatedRecents = trackPreferencesRepository.recordRecent(result.track.hexCode)
+                    .mapNotNull { TrackCatalog.findByHexCode(it) }
                 _uiState.update {
                     it.copy(
                         isBusy = false,
+                        recentTracks = updatedRecents,
                         activeOverlay = ActiveOverlay.WriteSuccess(
                             track = result.track,
                             verifiedPage07Hex = result.verifiedPage07Hex,

@@ -9,7 +9,7 @@ on:
       tag:
         description: 'Release tag (e.g. v1.0)'
         required: true
-        default: 'v1.0'
+        default: 'v1.1'
 
 permissions:
   contents: write
@@ -62,7 +62,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease
 
-      - name: Prepare versioned APK filename
+      - name: Prepare versioned APK and SHA-256 checksum
         id: release_meta
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
@@ -71,9 +71,12 @@ jobs:
             TAG="${GITHUB_REF_NAME}"
           fi
           APK_NAME="MiniVinylSwap-${TAG}.apk"
+          SHA_NAME="${APK_NAME}.sha256"
           cp app/build/outputs/apk/release/app-release.apk "${APK_NAME}"
+          sha256sum "${APK_NAME}" > "${SHA_NAME}"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
           echo "apk_name=${APK_NAME}" >> "$GITHUB_OUTPUT"
+          echo "sha_name=${SHA_NAME}" >> "$GITHUB_OUTPUT"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -81,7 +84,9 @@ jobs:
           tag_name: ${{ steps.release_meta.outputs.tag }}
           name: Mini Vinyl Swap ${{ steps.release_meta.outputs.tag }}
           generate_release_notes: true
-          files: ${{ steps.release_meta.outputs.apk_name }}
+          files: |
+            ${{ steps.release_meta.outputs.apk_name }}
+            ${{ steps.release_meta.outputs.sha_name }}
 
       - name: Clean up keystore
         if: always()

@@ -39,8 +39,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Album
+import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.StarBorder
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -73,12 +76,14 @@ import com.minivinylswap.app.ui.components.KidSearchBar
 import com.minivinylswap.app.ui.components.NfcAvailabilityBanner
 import com.minivinylswap.app.ui.components.ParentHoldGearButton
 import com.minivinylswap.app.ui.components.ParentSettingsDialog
+import com.minivinylswap.app.ui.components.QuickTrackShelf
 import com.minivinylswap.app.ui.components.RarityFilterChips
 import com.minivinylswap.app.ui.components.ReadResultModal
 import com.minivinylswap.app.ui.components.ScanIllustrationCard
 import com.minivinylswap.app.ui.components.SortOrderChips
 import com.minivinylswap.app.ui.components.WriteSongModal
 import com.minivinylswap.app.ui.theme.LocalVinylExtendedColors
+import java.util.Locale
 
 @Composable
 fun VinylNfcScreen(
@@ -145,6 +150,8 @@ fun VinylNfcScreen(
                         onSearchQueryChange = viewModel::updateSearchQuery,
                         onSortOrderChange = viewModel::updateSortOrder,
                         onRaritySelected = viewModel::updateRarityFilter,
+                        onToggleFavoritesOnly = viewModel::toggleFavoritesOnly,
+                        onToggleFavorite = viewModel::toggleFavorite,
                         onSongTapped = viewModel::onSongTapped,
                         onRequestArtwork = viewModel::requestArtwork,
                         onArtworkLoadError = viewModel::onArtworkLoadError,
@@ -379,10 +386,18 @@ private fun SongPickerScreen(
     onSearchQueryChange: (String) -> Unit,
     onSortOrderChange: (TrackSortOrder) -> Unit,
     onRaritySelected: (Rarity?) -> Unit,
+    onToggleFavoritesOnly: () -> Unit,
+    onToggleFavorite: (VinylTrack) -> Unit,
     onSongTapped: (VinylTrack) -> Unit,
     onRequestArtwork: (VinylTrack) -> Unit,
     onArtworkLoadError: (VinylTrack) -> Unit,
 ) {
+    val extended = LocalVinylExtendedColors.current
+    val showQuickShelves = uiState.searchQuery.isBlank() &&
+        !uiState.favoritesOnly &&
+        uiState.rarityFilter == null
+    val favoriteTracks = uiState.favoriteTracks
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val gridColumns = if (maxWidth >= 700.dp) {
             GridCells.Adaptive(minSize = 175.dp)
@@ -450,7 +465,9 @@ private fun SongPickerScreen(
 
             RarityFilterChips(
                 selectedRarity = uiState.rarityFilter,
+                favoritesOnly = uiState.favoritesOnly,
                 onRaritySelected = onRaritySelected,
+                onToggleFavoritesOnly = onToggleFavoritesOnly,
                 modifier = Modifier.padding(bottom = 12.dp),
             )
 
@@ -464,12 +481,58 @@ private fun SongPickerScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
+                if (showQuickShelves && favoriteTracks.isNotEmpty()) {
+                    item(
+                        key = "favorites_shelf",
+                        span = { GridItemSpan(maxLineSpan) },
+                    ) {
+                        QuickTrackShelf(
+                            title = stringResource(R.string.section_favorites_title),
+                            icon = Icons.Rounded.Star,
+                            iconTint = extended.yellowAccent,
+                            tracks = favoriteTracks,
+                            artworkByHex = artworkByHex,
+                            favoriteHexCodes = uiState.favoriteHexCodes,
+                            onSelect = onSongTapped,
+                            onToggleFavorite = onToggleFavorite,
+                            onRequestArtwork = onRequestArtwork,
+                            onArtworkLoadError = onArtworkLoadError,
+                            sectionTestTag = "favorites_quick_shelf",
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        )
+                    }
+                }
+
+                if (showQuickShelves && uiState.recentTracks.isNotEmpty()) {
+                    item(
+                        key = "recents_shelf",
+                        span = { GridItemSpan(maxLineSpan) },
+                    ) {
+                        QuickTrackShelf(
+                            title = stringResource(R.string.section_recent_title),
+                            icon = Icons.Rounded.History,
+                            iconTint = MaterialTheme.colorScheme.primary,
+                            tracks = uiState.recentTracks,
+                            artworkByHex = artworkByHex,
+                            favoriteHexCodes = uiState.favoriteHexCodes,
+                            onSelect = onSongTapped,
+                            onToggleFavorite = onToggleFavorite,
+                            onRequestArtwork = onRequestArtwork,
+                            onArtworkLoadError = onArtworkLoadError,
+                            sectionTestTag = "recents_quick_shelf",
+                            modifier = Modifier.padding(bottom = 4.dp),
+                        )
+                    }
+                }
+
                 if (uiState.filteredTracks.isEmpty()) {
                     item(
                         key = "empty_search",
                         span = { GridItemSpan(maxLineSpan) },
                     ) {
-                        EmptySongsCard()
+                        EmptySongsCard(
+                            isEmptyFavorites = uiState.favoritesOnly && uiState.searchQuery.isBlank() && uiState.rarityFilter == null,
+                        )
                     }
                 } else {
                     items(
@@ -479,8 +542,10 @@ private fun SongPickerScreen(
                         AlbumGridCard(
                             track = track,
                             artworkSource = artworkByHex[track.hexCode],
+                            isFavorite = track.hexCode.uppercase(Locale.US) in uiState.favoriteHexCodes,
                             showTechnicalDetails = uiState.showTechnicalDetails,
                             onSelect = { onSongTapped(track) },
+                            onToggleFavorite = { onToggleFavorite(track) },
                             onRequestArtwork = onRequestArtwork,
                             onArtworkLoadError = onArtworkLoadError,
                         )
@@ -550,7 +615,12 @@ private fun HomeTopBar(
 }
 
 @Composable
-private fun EmptySongsCard(modifier: Modifier = Modifier) {
+private fun EmptySongsCard(
+    isEmptyFavorites: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    val extended = LocalVinylExtendedColors.current
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -567,19 +637,23 @@ private fun EmptySongsCard(modifier: Modifier = Modifier) {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
-                imageVector = Icons.Rounded.SearchOff,
+                imageVector = if (isEmptyFavorites) Icons.Rounded.StarBorder else Icons.Rounded.SearchOff,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = if (isEmptyFavorites) extended.yellowAccent else MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(40.dp),
             )
             Text(
-                text = stringResource(R.string.search_empty_title),
+                text = stringResource(
+                    if (isEmptyFavorites) R.string.favorites_empty_title else R.string.search_empty_title,
+                ),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = stringResource(R.string.search_empty_detail),
+                text = stringResource(
+                    if (isEmptyFavorites) R.string.favorites_empty_detail else R.string.search_empty_detail,
+                ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,

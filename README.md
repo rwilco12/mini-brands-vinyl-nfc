@@ -28,10 +28,10 @@ The Mini Brands Vinyl record player stores all of the music locally on the playe
 
 * **Built for Kids:** Bright, playful interface with large album covers, plain-language prompts, and no technical jargon on the main screens.
 * **Automatic Record Reader:** Open the app and hold any Mini Brands Vinyl record to the back of the phone to immediately see its album cover, song title, artist, and rarity badge (with extra highlights for **Rare** and **Exclusive** pulls).
-* **Visual Song Picker with Rarity Filters:** Browse a 2-column album art grid with search, A–Z sorting (**By Song (A–Z)** or **By Artist (A–Z)**), and rarity filter chips (**All**, **Rare**, **Uncommon**, **Common**, **Exclusive**).
+* **Visual Song Picker with Favorites, Recents & Rarity Filters:** Browse a 2-column album art grid with search, A–Z sorting (**By Song (A–Z)** or **By Artist (A–Z)**), and filter chips (**All**, **Favorites**, **Rare**, **Uncommon**, **Common**, **Exclusive**). Tap the star in the bottom-right corner of any album cover to favorite a song, and jump right back to **Favorites** or **Recent Songs** from the quick shelves at the top of the picker.
 * **Write Confirmation & Pause:** After writing and verifying a song, the app gives haptic feedback and switches to an **"All Done!"** screen while pausing additional NFC writes so holding the record near the phone a second longer does not trigger repeated writes.
 * **Offline-Friendly Album Art Cache:** Automatically downloads album covers via the iTunes Search API on first view and caches them on-device (ignoring short server cache headers) so covers remain available offline; if app cache is cleared, missing covers automatically re-fetch once back online.
-* **Hidden Parent / Advanced Settings:** Press and hold the gear icon on the Home Screen for **3 seconds** to reveal advanced controls:
+* **Hidden Parent / Advanced Settings:** Press and hold the gear icon on the Home Screen for **3 seconds** to reveal advanced controls and the installed app version:
   * **Only write to preformatted Mini Brands Vinyl records** *(checked by default)* — checks Pages `03`–`06` before writing so unrelated or blank tags are skipped unless explicitly allowed.
   * **Show hex codes & tag details** *(unchecked by default)* — reveals raw hex codes (`01`–`2D`) and Page `07` values for troubleshooting.
 
@@ -163,7 +163,7 @@ Mini Brands Vinyl records use **MIFARE Ultralight / NFC Forum Type 2** NFC tags 
 2. The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
 3. **GitHub Actions Workflows:**
    - `.github/workflows/build-debug-apk.yml` automatically runs unit tests and builds a debug APK artifact on pushes and pull requests.
-   - `.github/workflows/release-apk.yml` automatically builds a signed release APK and publishes a GitHub Release whenever a `v*` tag (such as `v1.0`) is pushed (requires `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` configured in GitHub Actions secrets).
+   - `.github/workflows/release-apk.yml` automatically runs unit tests, builds a shrunk & signed release APK (`MiniVinylSwap-v*.apk`) with a matching `.sha256` checksum file, and publishes a GitHub Release whenever a `v*` tag (such as `v1.1`) is pushed or manually triggered (requires `RELEASE_KEYSTORE_BASE64`, `STORE_PASSWORD`, and `KEY_PASSWORD` configured in GitHub Actions secrets).
 
 ---
 

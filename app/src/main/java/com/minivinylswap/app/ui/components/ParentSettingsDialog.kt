@@ -45,8 +45,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import com.minivinylswap.app.BuildConfig
 import com.minivinylswap.app.R
 import kotlinx.coroutines.launch
 
@@ -273,6 +275,19 @@ fun ParentSettingsDialog(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("parent_settings_disclaimer"),
+                )
+
+                Text(
+                    text = stringResource(
+                        R.string.parent_settings_version_format,
+                        BuildConfig.VERSION_NAME,
+                    ),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("parent_settings_version_text"),
                 )
 
                 Button(

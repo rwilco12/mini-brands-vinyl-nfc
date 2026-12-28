@@ -337,15 +337,22 @@ object TrackCatalog {
         query: String,
         sortOrder: TrackSortOrder = TrackSortOrder.BY_SONG,
         rarityFilter: Rarity? = null,
+        favoritesOnly: Boolean = false,
+        favoriteHexCodes: Set<String> = emptySet(),
     ): List<VinylTrack> {
         val baseList = when (sortOrder) {
             TrackSortOrder.BY_SONG -> sortedBySong
             TrackSortOrder.BY_ARTIST -> sortedByArtist
         }
-        val rarityFiltered = if (rarityFilter == null) {
-            baseList
+        val favoritesFiltered = if (favoritesOnly) {
+            baseList.filter { it.hexCode.uppercase(Locale.US) in favoriteHexCodes }
         } else {
-            baseList.filter { it.rarity == rarityFilter }
+            baseList
+        }
+        val rarityFiltered = if (rarityFilter == null) {
+            favoritesFiltered
+        } else {
+            favoritesFiltered.filter { it.rarity == rarityFilter }
         }
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return rarityFiltered

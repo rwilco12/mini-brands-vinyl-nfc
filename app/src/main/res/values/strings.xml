@@ -19,6 +19,13 @@
     <string name="rarity_uncommon">Uncommon</string>
     <string name="rarity_rare">Rare</string>
     <string name="rarity_exclusive">Exclusive</string>
+    <string name="favorites_chip_label">Favorites</string>
+    <string name="section_favorites_title">Favorites</string>
+    <string name="section_recent_title">Recent Songs</string>
+    <string name="action_add_favorite">Add %1$s to favorites</string>
+    <string name="action_remove_favorite">Remove %1$s from favorites</string>
+    <string name="favorites_empty_title">No Favorite Songs Yet</string>
+    <string name="favorites_empty_detail">Tap the star on any album cover to save your favorite songs here.</string>
     <string name="action_back">Back</string>
     <string name="home_search_placeholder">Search songs or artists…</string>
     <string name="search_clear_description">Clear search</string>
@@ -65,6 +72,7 @@
     <string name="parent_blank_tag_warning">Blank or non-Mini Brands MIFARE Ultralight tags will be formatted and overwritten (Pages 03–24).</string>
     <string name="parent_show_tech_details_label">Show hex codes &amp; tag details</string>
     <string name="parent_show_tech_details_hint">Display song hex codes (01–2D), Page 07 hex, header pages, and technical error info.</string>
+    <string name="parent_settings_version_format">Mini Vinyl Swap • v%1$s</string>
 
     <!-- Technical Details (visible only when enabled in Parent Settings) -->
     <string name="tech_header_valid">Preformatted Mini Brands Header</string>
