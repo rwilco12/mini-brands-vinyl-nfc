@@ -22,7 +22,7 @@ The Mini Brands Vinyl record player stores all of the music locally on the playe
 
 | Home Screen | Pick a New Song | Scanned Record |
 | :---: | :---: | :---: |
-| <img src="docs/images/home.png" alt="Home Screen" width="220" /> | <img src="docs/images/song-picker.png" alt="Pick a New Song" width="220" /> | <img src="docs/images/scanned-record.png" alt="Scanned Record" width="220" /> |
+| <img src="docs/images/home.png" alt="Home Screen" width="220" /> | <img src="docs/images/song-picker-v1.1.png" alt="Pick a New Song" width="220" /> | <img src="docs/images/scanned-record.png" alt="Scanned Record" width="220" /> |
 
 ## Features
 
