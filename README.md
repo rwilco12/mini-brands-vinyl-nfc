@@ -5,7 +5,7 @@
 <h1 align="center">Mini Vinyl Swap</h1>
 
 <p align="center">
-  A kid-friendly Android NFC app for reading and reprogramming song codes on <strong>Mini Brands Vinyl</strong> MIFARE Ultralight records.
+  A kid-friendly Android NFC app for reading and reprogramming song codes on <a href="https://link.amazon/B0bwjXqxt"><strong>Mini Brands Vinyl</strong></a> MIFARE Ultralight records.
 </p>
 
 ## Why This Exists
